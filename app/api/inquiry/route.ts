@@ -164,10 +164,10 @@ export async function POST(request: Request) {
 
   const gmailAddress = process.env.INQUIRY_GMAIL_ADDRESS;
   const gmailAppPassword = process.env.INQUIRY_GMAIL_APP_PASSWORD;
-  const hasLocalGmailConfig =
+  const hasGmailConfig =
     Object.prototype.hasOwnProperty.call(process.env, "INQUIRY_GMAIL_ADDRESS") ||
     Object.prototype.hasOwnProperty.call(process.env, "INQUIRY_GMAIL_APP_PASSWORD");
-  if (process.env.NODE_ENV === "development" && hasLocalGmailConfig) {
+  if (hasGmailConfig) {
     const appPassword = gmailAppPassword?.replace(/\s/g, "");
     const missingGmailConfig = [
       !gmailAddress || !isEmail(gmailAddress) ? "INQUIRY_GMAIL_ADDRESS" : "",
@@ -176,7 +176,7 @@ export async function POST(request: Request) {
     ].filter(Boolean);
     if (missingGmailConfig.length > 0) {
       return jsonResponse({
-        error: `Local Gmail is missing valid configuration: ${missingGmailConfig.join(", ")}. Use a Google App Password for INQUIRY_GMAIL_APP_PASSWORD.`,
+        error: `Gmail is missing valid configuration: ${missingGmailConfig.join(", ")}. Use a Google App Password for INQUIRY_GMAIL_APP_PASSWORD.`,
       }, 503);
     }
 
