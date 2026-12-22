@@ -125,7 +125,7 @@ export async function POST(request: Request) {
 
   const service = serviceLabels[serviceType];
   const building = buildingLabels[buildingType];
-  const to = process.env.INQUIRY_TO_EMAIL?.trim();
+  const to = "wintechelevators22@gmail.com";
   const text = [
     "A new customer service enquiry was submitted.",
     "",
@@ -162,22 +162,11 @@ export async function POST(request: Request) {
     `<p><strong>Requirement:</strong><br>${escapeHtml(message).replace(/\n/g, "<br>")}</p>`,
   ].join("");
 
-  const gmailAddress = process.env.INQUIRY_GMAIL_ADDRESS?.trim();
+  const gmailAddress = "wintechelevators22@gmail.com";
   const gmailAppPassword = process.env.INQUIRY_GMAIL_APP_PASSWORD?.replace(/\s/g, "");
-  const missingConfiguration = [
-    !gmailAddress || !isEmail(gmailAddress) ? "INQUIRY_GMAIL_ADDRESS" : "",
-    !gmailAppPassword ? "INQUIRY_GMAIL_APP_PASSWORD" : "",
-    !to || !isEmail(to) ? "INQUIRY_TO_EMAIL" : "",
-  ].filter(Boolean);
-  if (
-    !gmailAddress ||
-    !isEmail(gmailAddress) ||
-    !gmailAppPassword ||
-    !to ||
-    !isEmail(to)
-  ) {
+  if (!gmailAppPassword) {
     console.error("Gmail enquiry email configuration is incomplete.", {
-      missingVariables: missingConfiguration,
+      missingVariables: ["INQUIRY_GMAIL_APP_PASSWORD"],
     });
     return jsonResponse({
       error: "Your enquiry could not be sent right now. Please try again later.",
