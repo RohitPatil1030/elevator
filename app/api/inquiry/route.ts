@@ -1,3 +1,4 @@
+import nodemailer from "nodemailer";
 import indiaStatesDistricts from "../../../lib/india-states-districts.json";
 
 export const runtime = "nodejs";
@@ -161,15 +162,21 @@ export async function POST(request: Request) {
     `<p><strong>Requirement:</strong><br>${escapeHtml(message).replace(/\n/g, "<br>")}</p>`,
   ].join("");
 
-  const apiKey = process.env.RESEND_API_KEY?.trim();
-  const from = process.env.RESEND_FROM_EMAIL?.trim();
+  const gmailAddress = process.env.INQUIRY_GMAIL_ADDRESS?.trim();
+  const gmailAppPassword = process.env.INQUIRY_GMAIL_APP_PASSWORD?.replace(/\s/g, "");
   const missingConfiguration = [
-    !apiKey ? "RESEND_API_KEY" : "",
-    !from || !isEmail(from) ? "RESEND_FROM_EMAIL" : "",
+    !gmailAddress || !isEmail(gmailAddress) ? "INQUIRY_GMAIL_ADDRESS" : "",
+    !gmailAppPassword ? "INQUIRY_GMAIL_APP_PASSWORD" : "",
     !to || !isEmail(to) ? "INQUIRY_TO_EMAIL" : "",
   ].filter(Boolean);
-  if (!apiKey || !from || !isEmail(from) || !to || !isEmail(to)) {
-    console.error("Resend enquiry email configuration is incomplete.", {
+  if (
+    !gmailAddress ||
+    !isEmail(gmailAddress) ||
+    !gmailAppPassword ||
+    !to ||
+    !isEmail(to)
+  ) {
+    console.error("Gmail enquiry email configuration is incomplete.", {
       missingVariables: missingConfiguration,
     });
     return jsonResponse({
@@ -177,62 +184,33 @@ export async function POST(request: Request) {
     }, 503);
   }
 
+  const transporter = nodemailer.createTransport({
+    host: "smtp.gmail.com",
+    port: 465,
+    secure: true,
+    auth: { user: gmailAddress, pass: gmailAppPassword },
+    connectionTimeout: 15000,
+    greetingTimeout: 15000,
+    socketTimeout: 15000,
+  });
+
   try {
-    const resendResponse = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: `Wintech Elevators <${from}>`,
-        to: [to],
-        reply_to: email,
-        subject: `New elevator enquiry: ${service}`,
-        text,
-        html,
-      }),
-      signal: AbortSignal.timeout(15000),
-      cache: "no-store",
+    await transporter.sendMail({
+      from: { name: "Wintech Elevators", address: gmailAddress },
+      to,
+      replyTo: { name, address: email },
+      subject: `New elevator enquiry: ${service}`,
+      text,
+      html,
     });
-
-    let responsePayload: unknown = null;
-    try {
-      responsePayload = await resendResponse.json();
-    } catch {
-      responsePayload = null;
-    }
-
-    if (!resendResponse.ok) {
-      const errorName =
-        isRecord(responsePayload) && typeof responsePayload.name === "string"
-          ? responsePayload.name
-          : undefined;
-      const errorMessage =
-        isRecord(responsePayload) && typeof responsePayload.message === "string"
-          ? responsePayload.message
-          : "Resend returned no error details.";
-      console.error("Resend rejected a customer enquiry email.", {
-        status: resendResponse.status,
-        errorName,
-        errorMessage,
-      });
-      return jsonResponse({ error: "We could not send your enquiry right now. Please try again later." }, 502);
-    }
-
-    if (!isRecord(responsePayload) || typeof responsePayload.id !== "string" || !responsePayload.id) {
-      console.error("Resend returned an unexpected response for a customer enquiry email.", {
-        status: resendResponse.status,
-      });
-      return jsonResponse({ error: "We could not send your enquiry right now. Please try again later." }, 502);
-    }
-
     return jsonResponse({ success: true }, 200);
   } catch (error) {
     console.error(
-      "The Resend customer enquiry email request failed.",
+      "The Gmail customer enquiry email request failed.",
       error instanceof Error ? error.message : "Unknown email service error",
     );
     return jsonResponse({ error: "We could not send your enquiry right now. Please try again later." }, 502);
+  } finally {
+    transporter.close();
   }
 }
