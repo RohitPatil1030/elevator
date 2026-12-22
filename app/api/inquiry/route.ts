@@ -1,4 +1,3 @@
-import nodemailer from "nodemailer";
 import indiaStatesDistricts from "../../../lib/india-states-districts.json";
 
 export const runtime = "nodejs";
@@ -125,7 +124,7 @@ export async function POST(request: Request) {
 
   const service = serviceLabels[serviceType];
   const building = buildingLabels[buildingType];
-  const to = process.env.INQUIRY_TO_EMAIL;
+  const to = process.env.INQUIRY_TO_EMAIL?.trim();
   const text = [
     "A new customer service enquiry was submitted.",
     "",
@@ -162,110 +161,68 @@ export async function POST(request: Request) {
     `<p><strong>Requirement:</strong><br>${escapeHtml(message).replace(/\n/g, "<br>")}</p>`,
   ].join("");
 
-  const gmailAddress = process.env.INQUIRY_GMAIL_ADDRESS;
-  const gmailAppPassword = process.env.INQUIRY_GMAIL_APP_PASSWORD;
-  const hasGmailConfig =
-    Object.prototype.hasOwnProperty.call(process.env, "INQUIRY_GMAIL_ADDRESS") ||
-    Object.prototype.hasOwnProperty.call(process.env, "INQUIRY_GMAIL_APP_PASSWORD");
-  if (hasGmailConfig) {
-    const appPassword = gmailAppPassword?.replace(/\s/g, "");
-    const missingGmailConfig = [
-      !gmailAddress || !isEmail(gmailAddress) ? "INQUIRY_GMAIL_ADDRESS" : "",
-      !appPassword ? "INQUIRY_GMAIL_APP_PASSWORD" : "",
-      !to || !isEmail(to) ? "INQUIRY_TO_EMAIL" : "",
-    ].filter(Boolean);
-    if (missingGmailConfig.length > 0) {
-      return jsonResponse({
-        error: `Gmail is missing valid configuration: ${missingGmailConfig.join(", ")}. Use a Google App Password for INQUIRY_GMAIL_APP_PASSWORD.`,
-      }, 503);
-    }
-
-    const transporter = nodemailer.createTransport({
-      host: "smtp.gmail.com",
-      port: 465,
-      secure: true,
-      auth: { user: gmailAddress, pass: appPassword },
-      connectionTimeout: 15000,
-      greetingTimeout: 15000,
-      socketTimeout: 15000,
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const from = process.env.RESEND_FROM_EMAIL?.trim();
+  const missingConfiguration = [
+    !apiKey ? "RESEND_API_KEY" : "",
+    !from || !isEmail(from) ? "RESEND_FROM_EMAIL" : "",
+    !to || !isEmail(to) ? "INQUIRY_TO_EMAIL" : "",
+  ].filter(Boolean);
+  if (!apiKey || !from || !isEmail(from) || !to || !isEmail(to)) {
+    console.error("Resend enquiry email configuration is incomplete.", {
+      missingVariables: missingConfiguration,
     });
-
-    try {
-      await transporter.sendMail({
-        from: { name: "Wintech Elevators", address: gmailAddress },
-        to,
-        replyTo: { name, address: email },
-        subject: `New elevator enquiry: ${service}`,
-        text,
-        html,
-      });
-      return jsonResponse({ success: true }, 200);
-    } catch (error) {
-      console.error(
-        "The local Gmail enquiry email request failed.",
-        error instanceof Error ? error.message : "Unknown email service error",
-      );
-      return jsonResponse({ error: "We could not send your enquiry right now. Please try again later." }, 502);
-    } finally {
-      transporter.close();
-    }
-  }
-
-  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
-  const apiToken = process.env.CLOUDFLARE_API_TOKEN;
-  const from = process.env.INQUIRY_FROM_EMAIL;
-  if (!accountId || !apiToken || !from || !to || !isEmail(from) || !isEmail(to)) {
-    return jsonResponse({ error: "The enquiry email service is not configured yet. Please try again later." }, 503);
+    return jsonResponse({
+      error: "Your enquiry could not be sent right now. Please try again later.",
+    }, 503);
   }
 
   try {
-    const cloudflareResponse = await fetch(
-      `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/email/sending/send`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${apiToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from: { address: from, name: "Wintech Elevators" },
-          to,
-          reply_to: { address: email, name },
-          subject: `New elevator enquiry: ${service}`,
-          text,
-          html,
-        }),
-        signal: AbortSignal.timeout(15000),
-        cache: "no-store",
+    const resendResponse = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
       },
-    );
+      body: JSON.stringify({
+        from: `Wintech Elevators <${from}>`,
+        to: [to],
+        reply_to: email,
+        subject: `New elevator enquiry: ${service}`,
+        text,
+        html,
+      }),
+      signal: AbortSignal.timeout(15000),
+      cache: "no-store",
+    });
 
     let responsePayload: unknown = null;
     try {
-      responsePayload = await cloudflareResponse.json();
+      responsePayload = await resendResponse.json();
     } catch {
       responsePayload = null;
     }
 
-    const providerResult = isRecord(responsePayload) && isRecord(responsePayload.result)
-      ? responsePayload.result
-      : null;
-    const acceptedRecipients = providerResult
-      ? [
-          ...(Array.isArray(providerResult.delivered) ? providerResult.delivered : []),
-          ...(Array.isArray(providerResult.queued) ? providerResult.queued : []),
-        ]
-      : [];
-    const accepted = acceptedRecipients.some(
-      (recipient) => typeof recipient === "string" && recipient.toLowerCase() === to.toLowerCase(),
-    );
-    if (!cloudflareResponse.ok || !isRecord(responsePayload) || responsePayload.success !== true || !accepted) {
-      const errorCodes = isRecord(responsePayload) && Array.isArray(responsePayload.errors)
-        ? responsePayload.errors.flatMap((error) => isRecord(error) && typeof error.code === "number" ? [error.code] : [])
-        : [];
-      console.error("Cloudflare rejected a customer enquiry email.", {
-        status: cloudflareResponse.status,
-        errorCodes,
+    if (!resendResponse.ok) {
+      const errorName =
+        isRecord(responsePayload) && typeof responsePayload.name === "string"
+          ? responsePayload.name
+          : undefined;
+      const errorMessage =
+        isRecord(responsePayload) && typeof responsePayload.message === "string"
+          ? responsePayload.message
+          : "Resend returned no error details.";
+      console.error("Resend rejected a customer enquiry email.", {
+        status: resendResponse.status,
+        errorName,
+        errorMessage,
+      });
+      return jsonResponse({ error: "We could not send your enquiry right now. Please try again later." }, 502);
+    }
+
+    if (!isRecord(responsePayload) || typeof responsePayload.id !== "string" || !responsePayload.id) {
+      console.error("Resend returned an unexpected response for a customer enquiry email.", {
+        status: resendResponse.status,
       });
       return jsonResponse({ error: "We could not send your enquiry right now. Please try again later." }, 502);
     }
@@ -273,7 +230,7 @@ export async function POST(request: Request) {
     return jsonResponse({ success: true }, 200);
   } catch (error) {
     console.error(
-      "The customer enquiry email request failed.",
+      "The Resend customer enquiry email request failed.",
       error instanceof Error ? error.message : "Unknown email service error",
     );
     return jsonResponse({ error: "We could not send your enquiry right now. Please try again later." }, 502);
