@@ -10,7 +10,6 @@ import {
   Siren,
   Wrench,
 } from "lucide-react";
-import { ContactForm } from "./contact-form";
 
 function Logo() {
   return (
@@ -230,8 +229,8 @@ export function PublicLanding() {
         </section>
 
         <section id="contact" className="border-t border-slate-200 bg-white">
-          <div className="mx-auto grid max-w-[1240px] gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:px-8">
-            <div>
+          <div className="mx-auto max-w-[1240px] px-4 py-12 sm:px-6 lg:px-8">
+            <div className="max-w-xl">
               <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-engineering">Call us</div>
               <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-navy">Speak with our team</h2>
               <p className="mt-2 text-sm leading-6 text-slate-500">Prefer to talk directly? Call us and our team will be happy to help.</p>
@@ -239,12 +238,6 @@ export function PublicLanding() {
                 <Phone size={16} aria-hidden="true" />
                 Call us: 8487815361
               </a>
-            </div>
-            <div>
-              <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-engineering">Customer enquiry</div>
-              <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-navy">Send an enquiry</h2>
-              <p className="mt-2 mb-4 text-sm leading-6 text-slate-500">Tell us about your building and the service you need. Our team will follow up and share the relevant details after speaking with you. No prices are listed on this website.</p>
-              <ContactForm />
             </div>
           </div>
         </section>
