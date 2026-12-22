@@ -48,6 +48,54 @@ const services = [
   },
 ];
 
+function HolidayElevator() {
+  return (
+    <svg
+      className="holiday-elevator"
+      viewBox="0 0 400 320"
+      fill="none"
+      aria-hidden="true"
+    >
+      <g className="holiday-sparkle holiday-sparkle-one" fill="#b28b43">
+        <path d="M56 92c3-10 4-10 7 0 2 7 4 9 11 11-7 2-9 4-11 11-3 10-4 10-7 0-2-7-4-9-11-11 7-2 9-4 11-11Z" />
+        <path d="M331 52c2-7 3-7 5 0 2 5 3 6 8 8-5 2-6 3-8 8-2 7-3 7-5 0-2-5-3-6-8-8 5-2 6-3 8-8Z" />
+        <path d="M344 230c2-7 3-7 5 0 2 5 3 6 8 8-5 2-6 3-8 8-2 7-3 7-5 0-2-5-3-6-8-8 5-2 6-3 8-8Z" />
+      </g>
+      <g className="holiday-sparkle holiday-sparkle-two" fill="#2453ad">
+        <circle cx="87" cy="169" r="3" />
+        <circle cx="311" cy="112" r="3.5" />
+        <circle cx="91" cy="244" r="2.5" />
+        <circle cx="287" cy="268" r="2.5" />
+      </g>
+      <g className="holiday-rails" stroke="#2453ad" strokeWidth="7" strokeLinecap="round">
+        <path d="M155 35v42M245 35v42M155 248v39M245 248v39" />
+      </g>
+      <g stroke="#d0ad68" strokeWidth="2" strokeLinecap="round">
+        <path d="m155 45 8-7m-8 20 8-7m74-6 8-7m-8 20 8-7m-82 186 8-7m-8 20 8-7m66-6 8-7m-8 20 8-7" />
+      </g>
+      <g className="holiday-lift">
+        <path
+          d="M130 75h140l12 16v139l-12 15H130l-12-15V91l12-16Z"
+          fill="#2453ad"
+          stroke="#173d87"
+          strokeWidth="5"
+          strokeLinejoin="round"
+        />
+        <path d="M148 81h104v11H148z" fill="#b28b43" stroke="#f1dfb8" strokeWidth="3" />
+        <path d="M127 105h146M127 222h146" stroke="#d2b16f" strokeWidth="5" strokeLinecap="round" />
+        <path d="M142 112h116v103H142z" fill="#f3eddf" stroke="#b28b43" strokeWidth="5" />
+        <path className="holiday-door-left" d="M149 119h51v89h-51z" fill="#b28b43" />
+        <path className="holiday-door-right" d="M200 119h51v89h-51z" fill="#d2b16f" />
+        <path d="M200 119v89" stroke="#f3eddf" strokeWidth="4" />
+        <path d="m162 190 24-31m28 30 20-25" stroke="#f3eddf" strokeWidth="4" strokeLinecap="round" opacity=".8" />
+        <path d="M276 140v43" stroke="#f1dfb8" strokeWidth="3" strokeLinecap="round" />
+        <path d="m270 150 6-8 6 8m-12 22 6 8 6-8" stroke="#f1dfb8" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M131 240h138v8H131z" fill="#b28b43" />
+      </g>
+    </svg>
+  );
+}
+
 export function PublicLanding() {
   return (
     <>
@@ -66,6 +114,22 @@ export function PublicLanding() {
       </header>
 
       <main>
+        <section className="holiday-greeting" aria-labelledby="holiday-title">
+          <div className="holiday-card">
+            <div className="holiday-copy">
+              <span className="holiday-kicker">A little holiday magic from</span>
+              <h1 id="holiday-title">Christmas Greetings</h1>
+              <p>Wishing you a season filled with joy, warmth, and bright beginnings.</p>
+            </div>
+            <HolidayElevator />
+            <div className="holiday-signoff">
+              <span className="holiday-rule" />
+              <p>Wintech Elevators</p>
+              <span className="holiday-rule" />
+            </div>
+          </div>
+        </section>
+
         <section className="relative overflow-hidden bg-navy text-white">
           <div className="absolute -right-36 -top-40 h-[480px] w-[480px] rounded-full border-[70px] border-white/[0.035]" />
           <div className="absolute bottom-[-250px] right-[22%] h-[460px] w-[460px] rounded-full border border-white/[0.08]" />
@@ -74,9 +138,9 @@ export function PublicLanding() {
               <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[11px] font-bold text-blue-200">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> LIFT INSTALLATION AND SERVICE
               </div>
-              <h1 className="max-w-2xl text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-[58px]">
+              <h2 className="max-w-2xl text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-[58px]">
                 A smoother ride.<br /><span className="text-blue-400">A safer building.</span>
-              </h1>
+              </h2>
               <p className="mt-5 max-w-xl text-sm leading-7 text-slate-300 sm:text-base">
                 Elevator installation, maintenance, and safety support for homes, residential communities, and commercial buildings.
               </p>

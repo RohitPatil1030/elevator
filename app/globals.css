@@ -45,3 +45,183 @@ select:focus-visible {
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
+
+.holiday-greeting {
+  padding: 36px 16px 48px;
+  background: #f3efe6;
+}
+
+.holiday-card {
+  position: relative;
+  display: flex;
+  min-height: 490px;
+  max-width: 1120px;
+  margin: 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid rgba(151, 119, 62, 0.2);
+  border-radius: 28px;
+  padding: 35px 20px 24px;
+  background-color: #f8f5ed;
+  background-image:
+    radial-gradient(ellipse at 18% 22%, rgba(178, 139, 67, 0.07), transparent 34%),
+    radial-gradient(ellipse at 82% 76%, rgba(36, 83, 173, 0.045), transparent 32%),
+    repeating-linear-gradient(112deg, transparent 0 7px, rgba(103, 84, 49, 0.012) 8px, transparent 9px);
+  box-shadow: 0 16px 40px rgba(48, 41, 28, 0.08);
+  text-align: center;
+}
+
+.holiday-copy,
+.holiday-signoff {
+  position: relative;
+  z-index: 1;
+  animation: holiday-rise 800ms both;
+}
+
+.holiday-kicker {
+  display: block;
+  color: #806b45;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.holiday-copy h1 {
+  margin: 9px 0 0;
+  color: #9c7838;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.4rem, 6vw, 4.5rem);
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 1;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.holiday-copy p {
+  margin: 12px 0 0;
+  color: #746b5b;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(0.9rem, 2vw, 1.05rem);
+  letter-spacing: 0.015em;
+}
+
+.holiday-elevator {
+  display: block;
+  width: min(100%, 360px);
+  height: auto;
+  margin: -2px 0 -12px;
+  overflow: visible;
+  animation: holiday-rise 900ms 100ms both;
+}
+
+.holiday-lift {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: holiday-float 5s ease-in-out infinite;
+}
+
+.holiday-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: holiday-twinkle 3.8s ease-in-out infinite;
+}
+
+.holiday-sparkle-two {
+  animation-delay: 1.1s;
+}
+
+.holiday-signoff {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  animation-delay: 260ms;
+}
+
+.holiday-signoff p {
+  margin: 0;
+  color: #9c7838;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.45rem, 4vw, 2.15rem);
+  font-weight: 700;
+  letter-spacing: 0.035em;
+}
+
+.holiday-rule {
+  width: clamp(24px, 7vw, 76px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #b28b43);
+}
+
+.holiday-rule:last-child {
+  transform: rotate(180deg);
+}
+
+@keyframes holiday-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes holiday-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes holiday-twinkle {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@media (max-width: 520px) {
+  .holiday-greeting {
+    padding: 20px 12px 28px;
+  }
+
+  .holiday-card {
+    min-height: 420px;
+    border-radius: 20px;
+    padding: 32px 16px 24px;
+  }
+
+  .holiday-copy p {
+    max-width: 290px;
+    line-height: 1.5;
+  }
+
+  .holiday-elevator {
+    width: min(100%, 310px);
+    margin: 0 0 -8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holiday-copy,
+  .holiday-elevator,
+  .holiday-signoff,
+  .holiday-lift,
+  .holiday-sparkle {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
